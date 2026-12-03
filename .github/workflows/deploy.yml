@@ -1,21 +1,30 @@
-name: Build and Push to ACR
+name: Build and Push Docker Image to GHCR
+
 on:
   push:
-    branches:
-      - main
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Log in to ACR
-        uses: azure/docker-login@v1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          login-server: cacaproject97188.azurecr.io
-          username: ${{ secrets.REGISTRY_USERNAME }}
-          password: ${{ secrets.REGISTRY_PASSWORD }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build and push Docker image
-        run: |
-          docker build -t ghcr.io/hopped_light/caca_azure:latest .
-          docker push ghcr.io/hopped_light/caca_azure:latest
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/hoppedlight/caca_azure:latest
