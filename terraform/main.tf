@@ -20,7 +20,7 @@ variable "render_api_key" {
 }
 
 variable "render_owner_id" {
-  description = "Render Workspace Owner ID (tea-...)"
+  description = "Render Workspace Owner ID"
   type        = string
 }
 
@@ -35,8 +35,8 @@ resource "render_web_service" "web" {
   name   = "CACA_Azure"
   plan   = "free"
   region = "frankfurt"
-  runtime_source {
-    image {
+  runtime_source = {
+    image = {
       image_url = "ghcr.io/hoppedlight/caca_azure"
       tag       = "latest"
     }
